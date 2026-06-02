@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Texas Disaster Management – Volunteer Quick Access Hub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Quick-access dashboard for volunteers with official weather, traffic, news, and emergency links for key Texas regions.">
+  <style>
+    :root {
+      --bg-page: #eef1f4;
+      --bg-card: #ffffff;
+      --text-main: #2c3e50;
+      --text-muted: #555555;
+      --shadow-soft: 0 2px 6px rgba(0,0,0,0.12);
+      --shadow-strong: 0 4px 12px rgba(0,0,0,0.18);
+      --radius-card: 10px;
+      --accent: #2980b9;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg-page);
+      margin: 0;
+      padding: 0;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    header {
+      padding: 18px 20px 10px;
+      background: #1b2631;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      letter-spacing: 0.03em;
+    }
+
+    header p {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: #d0d6de;
+    }
+
+    .note {
+      font-size: 13px;
+      color: #f4d03f;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto 30px;
+      padding: 0 10px 20px;
+    }
+
+    .intro {
+      background: #ffffff;
+      margin: 18px auto 10px;
+      max-width: 980px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-soft);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .intro strong {
+      color: #1b4f72;
+    }
+
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .checklist-item {
+      background: #f8fbff;
+      border-left: 4px solid var(--accent);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .checklist-item h3 {
+      margin: 0 0 4px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    /* Region banners */
+    .city-banner {
+      width: 100%;
+      padding: 24px 15px;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: bold;
+      text-align: center;
+      background-size: cover;
+      background-position: center;
+      margin: 26px 0 10px;
+      border-radius: 6px;
+    }
+
+    .city-banner small {
+      display: block;
+      font-size: 13px;
+      font-weight: normal;
+      margin-top: 4px;
+      opacity: 0.9;
+    }
+
+    .houston-banner  { background: linear-gradient(to right, #8e0e00, #1f1c18); }
+    .austin-banner   { background: linear-gradient(to right, #5e35b1, #311b92); }
+    .cs-banner       { background: linear-gradient(to right, #7b241c, #641e16); }
+    .corpus-banner   { background: linear-gradient(to right, #1565c0, #0d47a1); }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 15px;
+      padding: 0 5px 10px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      padding: 12px 14px;
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .card:hover,
+    .card:focus-within {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-strong);
+      background-color: #f9fbff;
+    }
+
+    .card a {
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: bold;
+      font-size: 15px;
+      display: inline-block;
+    }
+
+    .card a:focus-visible {
+      outline: 2px solid #2980b9;
+      outline-offset: 2px;
+    }
+
+    .card span.description {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: normal;
+    }
+
+    /* Icons */
+    .icon {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: #7f8c8d;
+      padding: 14px 10px 20px;
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 20px;
+      }
+      .city-banner {
+        font-size: 18px;
+        padding: 18px 10px;
+      }
+      .card {
+        padding: 10px 11px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Texas Disaster Management – Volunteer Quick Access Hub</h1>
+    <p>Rapid links for trained volunteers to access official weather, traffic, news, and emergency resources in key Texas regions.</p>
+    <p class="note">For life‑threatening emergencies, always call 9‑1‑1 and follow your agency’s protocols before using this dashboard.</p>
+  </header>
+
+  <main aria-label="Texas disaster and emergency information links">
+    <section class="intro" aria-label="How volunteers should use this page">
+      <p>
+        This hub is designed for volunteer teams supporting response and recovery during hurricanes, floods,
+        severe storms, and other major incidents. Use it alongside your local <strong>Emergency Operations Plan</strong>
+        and follow the directions of your incident commander or emergency management officials.
+      </p>
+
+      <div class="checklist" aria-label="Volunteer quick checklist">
+        <div class="checklist-item">
+          <h3>Before an event</h3>
+          <p>Confirm your deployment status, charge your devices, review contact lists, and bookmark this page for offline-ready use.</p>
+        </div>
+        <div class="checklist-item">
+          <h3>During response</h3>
+          <p>Use these links to monitor official alerts, road closures, and local media. Never self‑deploy or act outside your assigned role.</p>
+        </div>
+        <div class="checklist-item">
+          <h3>After operations</h3>
+          <p>Check for recovery updates, shelter information, and official guidance. Document lessons learned for your team’s after‑action review.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- GLOBAL LINKS (Weather/Data) -->
+    <section aria-labelledby="global-links-heading">
+      <div class="city-banner houston-banner">
+        Global Weather &amp; Tracking
+        <small id="global-links-heading">Atlantic tropical systems, U.S. severe weather, and statewide road conditions.</small>
+      </div>
+      <div class="grid">
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="X social media">
+            <circle cx="12" cy="12" r="10" fill="#34495e"/>
+          </svg>
+          <div>
+            <a href="https://x.com/home" target="_blank" rel="noopener noreferrer">X (Twitter)</a>
+            <span class="description">Social feed for breaking alerts from official agencies and local media.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Texas road conditions">
+            <path fill="#34495e" d="M3 3h18v18H3z"/>
+          </svg>
+          <div>
+            <a href="https://drivetexas.org/?ll=-96.997,29.693" target="_blank" rel="noopener noreferrer">DriveTexas</a>
+            <span class="description">TxDOT statewide road conditions, closures, and traffic during storms.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Florida hurricane tracker">
+            <path fill="#2980b9" d="M12 2l9 7v11H3V9z"/>
+          </svg>
+          <div>
+            <a href="https://data.news-journalonline.com/storm" target="_blank" rel="noopener noreferrer">Live Florida Hurricane Tracker</a>
+            <span class="description">Real-time Atlantic tropical system tracking and forecast maps.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="NOAA weather radio">
+            <circle cx="12" cy="12" r="10" fill="#2980b9"/>
+          </svg>
+          <div>
+            <a href="https://noaaweatherradio.org" target="_blank" rel="noopener noreferrer">NOAA Weather Radio</a>
+            <span class="description">Information on all‑hazards weather radio receivers and frequencies.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Tropical model guidance">
+            <path fill="#3498db" d="M4 4h16v16H4z"/>
+          </svg>
+          <div>
+            <a href="https://www.tropicaltidbits.com" target="_blank" rel="noopener noreferrer">Tropical Tidbits</a>
+            <span class="description">Model guidance, satellite loops, and tropical forecast discussions.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Texas storm chasers">
+            <path fill="#3498db" d="M12 2l9 7v11H3V9z"/>
+          </svg>
+          <div>
+            <a href="https://texasstormchasers.com" target="_blank" rel="noopener noreferrer">Texas Storm Chasers</a>
+            <span class="description">Texas-focused severe weather forecasts, radar, and live coverage.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Weather Tracker TV">
+            <circle cx="12" cy="12" r="10" fill="#3498db"/>
+          </svg>
+          <div>
+            <a href="https://weathertrackertv.com" target="_blank" rel="noopener noreferrer">Weather Tracker TV</a>
+            <span class="description">Streaming weather coverage and expert forecast discussions.</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- HOUSTON -->
+    <section aria-labelledby="houston-heading">
+      <div class="city-banner houston-banner" id="houston-heading">
+        Greater Houston Region
+        <small>OEM, county government, and major news outlets for the Houston coastal area.</small>
+      </div>
+      <div class="grid">
+
+        <!-- OEM -->
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Houston OEM">
+            <path fill="#c0392b" d="M12 2L1 21h22L12 2z"/>
+          </svg>
+          <div>
+            <a href="https://twitter.com/HoustonOEM" target="_blank" rel="noopener noreferrer">Houston OEM</a>
+            <span class="description">City of Houston Office of Emergency Management alerts and updates.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Ready Harris">
+            <circle cx="12" cy="12" r="10" fill="#c0392b"/>
+          </svg>
+          <div>
+            <a href="https://twitter.com/ReadyHarris" target="_blank" rel="noopener noreferrer">Ready Harris</a>
+            <span class="description">Harris County emergency information, evacuations, and preparedness tips.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Galveston OEM">
+            <rect width="24" height="24" fill="#c0392b"/>
+          </svg>
+          <div>
+            <a href="https://twitter.com/GalvestonOEM" target="_blank" rel="noopener noreferrer">Galveston OEM</a>
+            <span class="description">Official Galveston emergency management alerts and coastal storm info.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Fort Bend OEM">
+            <path fill="#c0392b" d="M4 4h16v16H4z"/>
+          </svg>
+          <div>
+            <a href="https://twitter.com/fbcoem" target="_blank" rel="noopener noreferrer">Fort Bend OEM</a>
+            <span class="description">County emergency alerts, shelter information, and road closures.</span>
+          </div>
+        </div>
+
+        <!-- News -->
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="ABC13 Houston">
+            <path fill="#2980b9" d="M4 4h16v16H4z"/>
+          </svg>
+          <div>
+            <a href="https://abc13.com" target="_blank" rel="noopener noreferrer">ABC13</a>
+            <span class="description">Houston-area news, radar, and live severe weather coverage.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="FOX 26 Houston">
+            <path fill="#2980b9" d="M3 3h18v18H3z"/>
+          </svg>
+          <div>
+            <a href="https://www.fox26houston.com" target="_blank" rel="noopener noreferrer">FOX 26</a>
+            <span class="description">Breaking news and storm updates for greater Houston.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="KHOU">
+            <path fill="#2980b9" d="M3 3h18v18H3z"/>
+          </svg>
+          <div>
+            <a href="https://www.khou.com" target="_blank" rel="noopener noreferrer">KHOU</a>
+            <span class="description">Local news, weather, and hurricane coverage for southeast Texas.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="The Katy News">
+            <path fill="#2980b9" d="M4 4h16v16H4z"/>
+          </svg>
+          <div>
+            <a href="https://thekatynews.com" target="_blank" rel="noopener noreferrer">The Katy News</a>
+            <span class="description">Katy-area community news and local updates.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Click2Houston">
+            <path fill="#2980b9" d="M4 4h16v16H4z"/>
+          </svg>
+          <div>
+            <a href="https://www.click2houston.com" target="_blank" rel="noopener noreferrer">Click2Houston</a>
+            <span class="description">KPRC 2 news, live video, and weather alerts.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Galveston Daily News">
+            <path fill="#2980b9" d="M4 4h16v16H4z"/>
+          </svg>
+          <div>
+            <a href="https://www.galvnews.com" target="_blank" rel="noopener noreferrer">Galveston Daily News</a>
+            <span class="description">Local coverage for Galveston Island and coastal communities.</span>
+          </div>
+        </div>
+
+        <!-- Counties -->
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Fort Bend County">
+            <path fill="#16a085" d="M12 2l9 7v11H3V9z"/>
+          </svg>
+          <div>
+            <a href="https://www.fortbendcountytx.gov" target="_blank" rel="noopener noreferrer">Fort Bend County</a>
+            <span class="description">Official county website, public notices, and emergency updates.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Harris County">
+            <path fill="#16a085" d="M12 2l9 7v11H3V9z"/>
+          </svg>
+          <div>
+            <a href="https://www.harriscountytx.gov" target="_blank" rel="noopener noreferrer">Harris County</a>
+            <span class="description">County services, alerts, and disaster recovery resources.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Waller County">
+            <path fill="#16a085" d="M12 2l9 7v11H3V9z"/>
+          </svg>
+          <div>
+            <a href="https://www.co.waller.tx.us" target="_blank" rel="noopener noreferrer">Waller County</a>
+            <span class="description">Official county site with local government and emergency info.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Galveston County">
+            <path fill="#16a085" d="M12 2l9 7v11H3V9z"/>
+          </svg>
+          <div>
+            <a href="https://www.galvestoncountytx.gov" target="_blank" rel="noopener noreferrer">Galveston County</a>
+            <span class="description">County offices, storm recovery programs, and public announcements.</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- AUSTIN / SAN ANTONIO -->
+    <section aria-labelledby="austin-sa-heading">
+      <div class="city-banner austin-banner" id="austin-sa-heading">
+        Austin / San Antonio Region
+        <small>Transportation, law enforcement, EMS, and media links for Central Texas.</small>
+      </div>
+      <div class="grid">
+
+        <!-- Austin -->
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="TxDOT Austin">
+            <circle cx="12" cy="12" r="10" fill="#8e44ad"/>
+          </svg>
+          <div>
+            <a href="https://twitter.com/TxDOTAustin" target="_blank" rel="noopener noreferrer">TxDOT Austin</a>
+            <span class="description">Austin-area road closures, incidents, and construction alerts.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Austin Police Department">
+            <circle cx="12" cy="12" r="10" fill="#8e44ad"/>
+          </svg>
+          <div>
+            <a href="https://twitter.com/Austin_Police" target="_blank" rel="noopener noreferrer">Austin Police</a>
+            <span class="description">Public safety alerts and incident information for Austin.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Williamson County">
+            <circle cx="12" cy="12" r="10" fill="#8e44ad"/>
+          </svg>
+          <div>
+            <a href="https://twitter.com/wilcotxgov" target="_blank" rel="noopener noreferrer">Williamson County</a>
+            <span class="description">County government updates and emergency notices.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Georgetown Police Department">
+            <circle cx="12" cy="12" r="10" fill="#8e44ad"/>
+          </svg>
+          <div>
+            <a href="https://twitter.com/GeorgetownTXPD" target="_blank" rel="noopener noreferrer">Georgetown PD</a>
+            <span class="description">Police and public safety updates for the Georgetown area.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Mayor of Austin">
+            <circle cx="12" cy="12" r="10" fill="#8e44ad"/>
+          </svg>
+          <div>
+            <a href="https://twitter.com/MayorAdler" target="_blank" rel="noopener noreferrer">Mayor Adler</a>
+            <span class="description">City leadership announcements and emergency messaging.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Austin-Travis County EMS">
+            <circle cx="12" cy="12" r="10" fill="#8e44ad"/>
+          </svg>
+          <div>
+            <a href="https://twitter.com/ATCEMS" target="_blank" rel="noopener noreferrer">ATCEMS</a>
+            <span class="description">Austin‑Travis County EMS alerts and incident information.</span>
+          </div>
+        </div>
+
+        <!-- Austin News -->
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="KXAN Austin">
+            <path fill="#2980b9" d="M4 4h16v16H4z"/>
+          </svg>
+          <div>
+            <a href="https://www.kxan.com" target="_blank" rel="noopener noreferrer">KXAN Austin</a>
+            <span class="description">Local news and weather for the Austin metro area.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="KVUE Austin">
+            <path fill="#2980b9" d="M4 4h16v16H4z"/>
+          </svg>
+          <div>
+            <a href="https://www.kvue.com" target="_blank" rel="noopener noreferrer">KVUE Austin</a>
+            <span class="description">News coverage, radar, and severe weather alerts.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="KEYE Austin">
+            <path fill="#2980b9" d="M4 4h16v16H4z"/>
+          </svg>
+          <div>
+            <a href="https://cbsaustin.com" target="_blank" rel="noopener noreferrer">KEYE Austin</a>
+            <span class="description">CBS Austin news and weather updates.</span>
+          </div>
+        </div>
+
+        <!-- San Antonio -->
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="KSAT San Antonio">
+            <path fill="#2980b9" d="M4 4h16v16H4z"/>
+          </svg>
+          <div>
+            <a href="https://www.ksat.com" target="_blank" rel="noopener noreferrer">KSAT San Antonio</a>
+            <span class="description">San Antonio news, weather, and emergency coverage.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="WOAI San Antonio">
+            <path fill="#2980b9" d="M4 4h16v16H4z"/>
+          </svg>
+          <div>
+            <a href="https://news4sanantonio.com" target="_blank" rel="noopener noreferrer">WOAI San Antonio</a>
+            <span class="description">News 4 San Antonio – local news and severe weather alerts.</span>
+          </div>
+        </div>
+
+        <!-- Counties -->
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Travis County">
+            <path fill="#16a085" d="M12 2l9 7v11H3V9z"/>
+          </svg>
+          <div>
+            <a href="https://www.traviscountytx.gov" target="_blank" rel="noopener noreferrer">Travis County</a>
+            <span class="description">Official county information, emergency notices, and services.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Bexar County">
+            <path fill="#16a085" d="M12 2l9 7v11H3V9z"/>
+          </svg>
+          <div>
+            <a href="https://www.bexar.org" target="_blank" rel="noopener noreferrer">Bexar County</a>
+            <span class="description">County government site for San Antonio area services and alerts.</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- COLLEGE STATION -->
+    <section aria-labelledby="cs-heading">
+      <div class="city-banner cs-banner" id="cs-heading">
+        College Station / Brazos Valley
+        <small>Research‑grade weather data, local media, and county resources for the Brazos Valley.</small>
+      </div>
+      <div class="grid">
+
+        <!-- Weather/Data -->
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="MesoWest data">
+            <circle cx="12" cy="12" r="10" fill="#b03a2e"/>
+          </svg>
+          <div>
+            <a href="https://mesowest.utah.edu" target="_blank" rel="noopener noreferrer">MesoWest Data</a>
+            <span class="description">Surface observations and mesonet data for Texas and beyond.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="HDWX products">
+            <circle cx="12" cy="12" r="10" fill="#b03a2e"/>
+          </svg>
+          <div>
+            <a href="https://hdwx.tamu.edu/product-list" target="_blank" rel="noopener noreferrer">HDWX Products</a>
+            <span class="description">Texas A&amp;M high‑resolution radar, satellite, and model products.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Bryan floodwatch">
+            <circle cx="12" cy="12" r="10" fill="#b03a2e"/>
+          </svg>
+          <div>
+            <a href="https://floodwatch.bryantx.gov" target="_blank" rel="noopener noreferrer">B‑FEWS Floodwatch</a>
+            <span class="description">City of Bryan flood early warning system and local gauges.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="AccuWeather College Station">
+            <circle cx="12" cy="12" r="10" fill="#b03a2e"/>
+          </svg>
+          <div>
+            <a href="https://www.accuweather.com/en/us/college-station/77840/weather-forecast/346069"
+               target="_blank" rel="noopener noreferrer">AccuWeather CS</a>
+            <span class="description">Extended forecast and hourly conditions for College Station.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="National Weather Service Houston/Galveston">
+            <circle cx="12" cy="12" r="10" fill="#b03a2e"/>
+          </svg>
+          <div>
+            <a href="https://www.weather.gov/hgx" target="_blank" rel="noopener noreferrer">NWS HGX</a>
+            <span class="description">National Weather Service office for Houston/Galveston region.</span>
+          </div>
+        </div>
+
+        <!-- News -->
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="KBTX">
+            <path fill="#2980b9" d="M4 4h16v16H4z"/>
+          </svg>
+          <div>
+            <a href="https://www.kbtx.com" target="_blank" rel="noopener noreferrer">KBTX</a>
+            <span class="description">Bryan–College Station news and weather coverage.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="The Eagle newspaper">
+            <path fill="#2980b9" d="M4 4h16v16H4z"/>
+          </svg>
+          <div>
+            <a href="https://theeagle.com" target="_blank" rel="noopener noreferrer">The Eagle</a>
+            <span class="description">Local newspaper coverage for Brazos County and surrounding areas.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="KAGS">
+            <path fill="#2980b9" d="M4 4h16v16H4z"/>
+          </svg>
+          <div>
+            <a href="https://www.kagstv.com" target="_blank" rel="noopener noreferrer">KAGS</a>
+            <span class="description">News and severe weather coverage for the Brazos Valley.</span>
+          </div>
+        </div>
+
+        <!-- County -->
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Brazos County">
+            <path fill="#16a085" d="M12 2l9 7v11H3V9z"/>
+          </svg>
+          <div>
+            <a href="https://www.brazoscountytx.gov" target="_blank" rel="noopener noreferrer">Brazos County</a>
+            <span class="description">Official county website with local government and emergency info.</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- CORPUS CHRISTI -->
+    <section aria-labelledby="corpus-heading">
+      <div class="city-banner corpus-banner" id="corpus-heading">
+        Corpus Christi Region
+        <small>Coastal news and county resources for tropical and flood events.</small>
+      </div>
+      <div class="grid">
+
+        <!-- News -->
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="KRIS TV">
+            <path fill="#2980b9" d="M4 4h16v16H4z"/>
+          </svg>
+          <div>
+            <a href="https://www.kristv.com" target="_blank" rel="noopener noreferrer">KRIS TV</a>
+            <span class="description">Corpus Christi news and tropical weather coverage.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="KIII TV">
+            <path fill="#2980b9" d="M4 4h16v16H4z"/>
+          </svg>
+          <div>
+            <a href="https://www.kiiitv.com" target="_blank" rel="noopener noreferrer">KIII TV</a>
+            <span class="description">Local television news and hurricane updates.</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Corpus Christi Caller-Times">
+            <path fill="#2980b9" d="M4 4h16v16H4z"/>
+          </svg>
+          <div>
+            <a href="https://www.caller.com" target="_blank" rel="noopener noreferrer">Caller Times</a>
+            <span class="description">Newspaper coverage for Corpus Christi and the Coastal Bend.</span>
+          </div>
+        </div>
+
+        <!-- County -->
+        <div class="card">
+          <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="Nueces County">
+            <path fill="#16a085" d="M12 2l9 7v11H3V9z"/>
+          </svg>
+          <div>
+            <a href="https://www.nuecesco.com" target="_blank" rel="noopener noreferrer">Nueces County</a>
+            <span class="description">Official county site with emergency information and services.</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    This page aggregates public links from official and media sources for convenience only and does not replace
+    your agency’s protocols or guidance from local officials.
+  </footer>
+</body>
+</html>
